@@ -1,2 +1,5 @@
-1
-1,1,Stampede,9000,9000,-,Active
+4
+1,1,Excalibur,7000,8000,Milim,Sold
+2,2,Invisibility,5000,6000,Teka Yuzaki,Sold
+3,3,Ring,1000,2000,Faihan,Sold
+4,4,Stampede,8000,8500,Teka Yuzaki,Sold
