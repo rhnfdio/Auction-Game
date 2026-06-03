@@ -1,5 +1,10 @@
-4
+9
 1,1,Excalibur,7000,8000,Milim,Sold
 2,2,Invisibility,5000,6000,Teka Yuzaki,Sold
 3,3,Ring,1000,2000,Faihan,Sold
 4,4,Stampede,8000,8500,Teka Yuzaki,Sold
+5,5,Batu,500,800,Teka,Sold
+6,6,Diamond Sword,3000,3400,Faihan,Sold
+7,7,Boots,4000,8000,Teka,Sold
+8,8,Regeneration,3000,9000,Faihan,Active
+9,9,Chain,1000,1000,-,Active

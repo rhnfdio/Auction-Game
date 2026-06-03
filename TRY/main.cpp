@@ -201,7 +201,8 @@ void showmenu(){
         cout << "5. Proses antrian bid & tutup lelang\n";
         cout << "6. Cari listing lelang\n";
         cout << "7. Papan Peringkat Pemain\n";
-        cout << "8. Keluar\n";  
+        cout << "8. Hapus Data\n";
+        cout << "9. Keluar\n";  
         cout << "=========================================\n";
 }
 
@@ -409,6 +410,16 @@ void queueBid(){
         return;
     }
     displayHeader("Ajukan Penawaran");
+    cout<<setfill('-')<<setw(41)<<"-"<<endl;
+    cout<<setfill(' ')<<left<<"| "<<setw(4)<<"ID"<<"| "<<setw(15)<<"Nama Item"<<"| "<<setw(15)<<"Current Bid"<<"|"<<endl;
+    cout<<setfill('-')<<setw(41)<<"-"<<endl;
+    for(int i=0;i<listAuctionCount;i++){
+        if(listAuction[i].status=="Active"){
+            cout<<setfill(' ')<<"| "<<setw(4)<<listAuction[i].itemauction.itemID<<"| "<<setw(15)<<listAuction[i].itemauction.namaItem<<"| "<<setw(15)<<listAuction[i].currentHighestBid<<"|"<<endl;
+        }
+    }
+    cout<<setfill('-')<<setw(41)<<"-"<<endl;
+    cout<<"\n";
     bool again=true,found=false;
     int n=0;
     cin.ignore();
@@ -452,12 +463,17 @@ void queueBid(){
     while(again){
         again=false;
         found=false;
-        cout<<"Item ID : "; cin>>bidders[bidCount].itemID;
+        cout<<"Item ID (Ketik 0 untuk batal): "; cin>>bidders[bidCount].itemID;
         if(cin.fail()||cin.peek()!='\n'){
             clear();
             cout<<"[!] Input Harus Angka"<<endl;
             again=true;
             continue;
+        }
+        if(bidders[bidCount].itemID==0){
+            cout<<"[!] Bid dibatalkan"<<endl;
+            pauseScreen();
+            return;
         }
         for(int i=0;i<listAuctionCount;i++){
             if(listAuction[i].itemauction.itemID==bidders[bidCount].itemID&&listAuction[i].status=="Active"){
@@ -469,6 +485,11 @@ void queueBid(){
         }
         if(!found){
             cout<<"[!] Item ID tidak ditemukan atau sudah tidak aktif"<<endl;
+            again=true;
+            continue;
+        }
+        if(players[n].gold<=listAuction[n_lelang].currentHighestBid){
+            cout<<"[!] Gold Anda tidak cukup untuk bid di lelang ini"<<endl;
             again=true;
             continue;
         }
@@ -648,6 +669,230 @@ void showLeaderboard(){
     pauseScreen();
 }
 
+void searchListing(){
+    displayHeader("CARI LISTING LELANG");
+    string conditionS;
+    bool found=false;
+    cin.ignore();
+    while(true){
+        cout<<"Cari berdasarkan status lelang (Active/Sold) : ";getline(cin,conditionS);
+        if(conditionS!="Active"&&conditionS!="Sold"){
+            cout<<"[!] Input tidak valid, masukkan 'Active' atau 'Sold'"<<endl;
+        }else break;
+    }
+    cout<<"\n[+] Hasil pencarian listing dengan status '"<<conditionS<<"' : "<<endl;
+    cout<<setfill('-')<<setw(80)<<"-"<<endl;
+    cout<<setfill(' ')<<left<<"| "<<setw(3)<<"ID"<<"| "<<setw(15)<<"Nama Item"
+                <<"| "<<setw(15)<<"Starting Price"<<"| "<<setw(12)<<"Highest Bid"
+                <<"| "<<setw(15)<<"Highest Bidder"<<"| "<<setw(7)<<"Status"<<"|"<<endl;
+    cout<<setfill('-')<<setw(80)<<"-"<<endl;
+    for(int i=0;i<listAuctionCount;i++){
+        if(listAuction[i].status==conditionS){
+            found=true;
+            cout<<setfill(' ')<<left<<"| "<<setw(3)<<listAuction[i].listingId<<"| "<<setw(15)<<listAuction[i].itemauction.namaItem
+                <<"| "<<setw(15)<<listAuction[i].startingPrice<<"| "<<setw(12)<<listAuction[i].currentHighestBid
+                <<"| "<<setw(15)<<listAuction[i].highestBidder<<"| "<<setw(7)<<listAuction[i].status<<"|"<<endl;
+        }
+    } 
+    if(!found){
+        cout<<"[!] Tidak ada listing dengan status '"<<conditionS<<"'"<<endl;
+    }else cout<<setfill('-')<<setw(80)<<"-"<<endl;
+    pauseScreen();  
+}
+
+void deletePlayer(){
+    displayHeader("HAPUS PLAYER");
+
+    if(playerCount==0){
+        cout<<"[!] Belum ada player terdaftar"<<endl;
+        pauseScreen();
+        return;
+    }
+
+    cout<<setfill('-')<<setw(66)<<"-"<<endl;
+    cout<<setfill(' ')<<left<<"| "<<setw(5)<<"ID"<<"| "<<setw(20)<<"Nama Player"<<"| "<<setw(10)<<"Gold"
+        <<"| "<<setw(10)<<"Total Bid"<<"| "<<setw(10)<<"Won"<<"|"<<endl;
+    cout<<setfill('-')<<setw(66)<<"-"<<endl;
+    for(int i=0;i<playerCount;i++){
+        cout<<setfill(' ')<<"| "<<setw(5)<<players[i].id<<"| "<<setw(20)<<players[i].nama<<"| "
+            <<setw(10)<<players[i].gold<<"| "<<setw(10)<<players[i].totalBid<<"| "
+            <<setw(10)<<players[i].wonAuction<<"|"<<endl;
+    }
+    cout<<setfill('-')<<setw(66)<<"-"<<endl;
+
+    int delId;
+    bool found=false;
+    int idx=-1;
+    while(true){
+        cout<<"\nMasukkan ID Player yang ingin dihapus (0 untuk batal) : "; cin>>delId;
+        if(cin.fail()||cin.peek()!='\n'){
+            clear();
+            cout<<"[!] Input Harus Angka"<<endl;
+            continue;
+        }
+        if(delId==0){
+            cout<<"[!] Penghapusan dibatalkan"<<endl;
+            pauseScreen();
+            return;
+        }
+        for(int i=0;i<playerCount;i++){
+            if(players[i].id==delId){
+                found=true;
+                idx=i;
+                break;
+            }
+        }
+        if(!found){
+            cout<<"[!] ID Player tidak ditemukan"<<endl;
+            continue;
+        }
+        break;
+    }
+
+    bool isActiveBidder=false;
+    for(int i=0;i<listAuctionCount;i++){
+        if(listAuction[i].status=="Active"&&listAuction[i].highestBidder==players[idx].nama){
+            isActiveBidder=true;
+            break;
+        }
+    }
+    if(isActiveBidder){
+        cout<<"[!] Player tidak dapat dihapus karena sedang menjadi penawar tertinggi di lelang aktif"<<endl;
+        pauseScreen();
+        return;
+    }
+
+    char confirm;
+    cout<<"Yakin ingin menghapus player '"<<players[idx].nama<<"'? (y/n) : "; cin>>confirm;
+    if(confirm!='y'&&confirm!='Y'){
+        cout<<"[!] Penghapusan dibatalkan"<<endl;
+        pauseScreen();
+        return;
+    }
+
+    for(int i=idx;i<playerCount-1;i++){
+        players[i]=players[i+1];
+    }
+    playerCount--;
+
+    savePlayersToFile();
+    cout<<"[+] Player berhasil dihapus"<<endl;
+    pauseScreen();
+}
+
+void deleteItem(){
+    displayHeader("HAPUS ITEM");
+
+    if(itemCount==0){
+        cout<<"[!] Belum ada item terdaftar"<<endl;
+        pauseScreen();
+        return;
+    }
+
+    cout<<setfill('-')<<setw(72)<<"-"<<endl;
+    cout<<setfill(' ')<<left<<"| "<<setw(5)<<"ID"<<"| "<<setw(15)<<"Nama Item"
+        <<"| "<<setw(11)<<"Kategori"<<"| "<<setw(11)<<"Rarity"<<"| "<<setw(10)<<"Harga"<<"| "<<setw(7)<<"Status"<<"|"<<endl;
+    cout<<setfill('-')<<setw(72)<<"-"<<endl;
+    for(int i=0;i<itemCount;i++){
+        string statusStr = items[i].isSold ? "Sold" : "Active";
+        cout<<setfill(' ')<<"| "<<setw(5)<<items[i].itemID<<"| "<<setw(15)<<items[i].namaItem
+            <<"| "<<setw(11)<<items[i].kategori<<"| "<<setw(11)<<items[i].rarity
+            <<"| "<<setw(10)<<items[i].harga<<"| "<<setw(7)<<statusStr<<"|"<<endl;
+    }
+    cout<<setfill('-')<<setw(72)<<"-"<<endl;
+
+    int delId;
+    bool found=false;
+    int idx=-1;
+    while(true){
+        cout<<"\nMasukkan ID Item yang ingin dihapus (0 untuk batal) : "; cin>>delId;
+        if(cin.fail()||cin.peek()!='\n'){
+            clear();
+            cout<<"[!] Input Harus Angka"<<endl;
+            continue;
+        }
+        if(delId==0){
+            cout<<"[!] Penghapusan dibatalkan"<<endl;
+            pauseScreen();
+            return;
+        }
+        for(int i=0;i<itemCount;i++){
+            if(items[i].itemID==delId){
+                found=true;
+                idx=i;
+                break;
+            }
+        }
+        if(!found){
+            cout<<"[!] ID Item tidak ditemukan"<<endl;
+            continue;
+        }
+        break;
+    }
+
+    bool isActiveListing=false;
+    for(int i=0;i<listAuctionCount;i++){
+        if(listAuction[i].itemauction.itemID==items[idx].itemID&&listAuction[i].status=="Active"){
+            isActiveListing=true;
+            break;
+        }
+    }
+    if(isActiveListing){
+        cout<<"[!] Item tidak dapat dihapus karena masih dalam lelang aktif"<<endl;
+        pauseScreen();
+        return;
+    }
+
+    char confirm;
+    cout<<"Yakin ingin menghapus item '"<<items[idx].namaItem<<"'? (y/n) : "; cin>>confirm;
+    if(confirm!='y'&&confirm!='Y'){
+        cout<<"[!] Penghapusan dibatalkan"<<endl;
+        pauseScreen();
+        return;
+    }
+
+    int newListCount=0;
+    AuctionListing tempList[maxListingAuction];
+    for(int i=0;i<listAuctionCount;i++){
+        if(listAuction[i].itemauction.itemID!=items[idx].itemID){
+            tempList[newListCount++]=listAuction[i];
+        }
+    }
+    for(int i=0;i<newListCount;i++) listAuction[i]=tempList[i];
+    listAuctionCount=newListCount;
+
+    for(int i=idx;i<itemCount-1;i++){
+        items[i]=items[i+1];
+    }
+    itemCount--;
+
+    saveAll();
+    cout<<"[+] Item berhasil dihapus"<<endl;
+    pauseScreen();
+}
+
+void deleteMenu(){
+    displayHeader("HAPUS DATA");
+    cout<<"1. Hapus Player"<<endl;
+    cout<<"2. Hapus Item"<<endl;
+    cout<<"3. Kembali"<<endl;
+    cout<<setfill('-')<<setw(50)<<"-"<<endl;
+
+    int pilihan;
+    while(true){
+        cout<<"Pilih [1-3] : "; cin>>pilihan;
+        if(cin.fail()||pilihan<1||pilihan>3||cin.peek()!='\n'){
+            clear();
+            cout<<"[!] Pilihan Tidak Valid"<<endl;
+        }else break;
+    }
+
+    switch(pilihan){
+        case 1: deletePlayer(); break;
+        case 2: deleteItem(); break;
+        case 3: break;
+    }
+}
 
 int main (){
     int pilihan;
@@ -658,8 +903,8 @@ int main (){
         system("cls");
         showmenu();
         while(true){
-            cout<<"Pilihan [1-8] : "; cin>>pilihan;
-            if(cin.fail()||pilihan<1||pilihan>8||cin.peek()!='\n'){
+            cout<<"Pilihan [1-9] : "; cin>>pilihan;
+            if(cin.fail()||pilihan<1||pilihan>9||cin.peek()!='\n'){
                 clear();
                 cout<<"[!] Pilihan Tidak Valid"<<endl;
             }else break;
@@ -682,18 +927,22 @@ int main (){
                 processBidQueue();
                 break;
             case 6:
-                // Cari listing lelang
+                searchListing();
                 break;
             case 7:
                 showLeaderboard();
                 break;
-            case 8: 
+            case 8:
+                deleteMenu();
+                break;
+            case 9: 
                 saveAll();
+                delete[] bidders;
                 cout<<"Keluar dari program. Bye!\n";
                 break;
             default:
                 cout << "Pilihan tidak valid. Silakan coba lagi.\n";
         }
-    } while (pilihan != 8);
+    } while (pilihan != 9);
     return 0;
 }
